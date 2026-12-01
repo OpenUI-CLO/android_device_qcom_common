@@ -65,8 +65,9 @@ on early-init
 
     chown root system /dev/kmsg
     chmod 0620 /dev/kmsg
-    # Load WIGIG platform driver
-    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor/lib/modules msm_11ad_proxy
+    # [openui] No WIGIG modprobe: tucana has no 11ad radio and no msm_11ad_proxy.ko, so this
+    # can only fail, on every boot.
+    # exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor/lib/modules msm_11ad_proxy
 
 on init
 
@@ -88,7 +89,8 @@ on early-boot
     # set RLIMIT_MEMLOCK to 64MB
     setrlimit 8 67108864 67108864
     # Allow subsystem (modem etc) debugging
-    write /sys/kernel/boot_adsp/boot 1
+    # [openui] boot_adsp is not written here: like the CDSP, the device decides when the ADSP
+    # boots (tucana: init.target.rc, once adsp_loader is loaded and adsprpcd can be started).
     write /sys/devices/virtual/npu/msm_npu/boot 1
     write /sys/devices/virtual/cvp/cvp/boot 1
     exec u:r:vendor_qti_init_shell:s0 -- /vendor/bin/init.qcom.early_boot.sh
