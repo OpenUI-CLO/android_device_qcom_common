@@ -816,6 +816,11 @@ KernelVersionA=${KernelVersionStr:0:1}
 KernelVersionB=${KernelVersionS%.*}
 
 function configure_zram_parameters() {
+    # OpenUI (h4-4m): init sets zram up from the device fstab (swapon_all, lz4) when
+    # mmd.enabled_aconfig is set at boot completion. Doing it here too would race with it
+    # and mkswap the live swap device.
+    return
+
     MemTotalStr=`cat /proc/meminfo | grep MemTotal`
     MemTotal=${MemTotalStr:16:8}
 
